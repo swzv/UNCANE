@@ -4,7 +4,7 @@ UNCANE evaluates standard and externally produced GGUFs with llama.cpp. It recor
 
 ## Start in Kaggle or Colab
 
-Open `UNCANE_Lab.ipynb` as an imported notebook. Attach the corresponding pinned source ZIP, or enable source checkout with existing GitHub access. Configure the first code cell, then run the source and build cells. Set `RUN_MODELS = True` before running the evaluation cell. Download the diagnostic ZIP from the independent final cell.
+Open the notebook in Colab or import it into Kaggle with Internet enabled. The setup cell installs UNCANE from its pinned public GitHub revision. The allocation cell tests the packaged solver and accepts measured tensor choices for recipe export. Install the optional calibration extra to use activation_loss on original and reconstructed weights. Enable RUN_MODELS only when ready to benchmark.
 
 The quick default selects Qwen2.5-0.5B-Instruct Q4_K_M. Full mode adds FP16 and Q8_0, repeated runs, CPU execution, context sweeps and optional EvalPlus and vision cases. Provide an appropriate GGUF and its compatible projector before running vision. The model metadata and published checksums come from the [official Qwen GGUF repository](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF).
 
