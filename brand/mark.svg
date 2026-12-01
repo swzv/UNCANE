@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">UNCANE mark</title>
+  <defs><linearGradient id="accent" x2="1" y1="1" y2="0" gradientUnits="objectBoundingBox">
+    <stop stop-color="#ff35aa"/><stop offset=".52" stop-color="#9656ff"/><stop offset="1" stop-color="#358dff"/>
+  </linearGradient></defs>
+  <rect width="128" height="128" rx="19" fill="#09090d"/>
+  <path d="M57 91H35V37h12v42h21L92 37h12L74 91H57Z" fill="#fff"/>
+  <path d="M61 79 84 37h20L74 91H57l7-12zM83 79h21v12H76z" fill="url(#accent)"/>
+</svg>

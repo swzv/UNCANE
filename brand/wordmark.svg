@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 330" role="img" aria-labelledby="title desc">
+  <title id="title">UNCANE</title>
+  <desc id="desc">A white geometric wordmark with an angular magenta, violet and blue stroke fused into the A.</desc>
+  <defs><linearGradient id="accent" x1="443" y1="178" x2="553" y2="99" gradientUnits="userSpaceOnUse">
+    <stop stop-color="#ff35aa"/><stop offset=".50" stop-color="#9656ff"/><stop offset="1" stop-color="#358dff"/>
+  </linearGradient></defs>
+  <rect width="920" height="330" rx="24" fill="#09090d"/>
+  <g fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="bevel">
+    <path d="M92 112v60l17 17h52l17-17v-60"/>
+    <path d="M207 189v-77l83 77v-77"/>
+    <path d="M407 112h-68l-17 17v43l17 17h68"/>
+    <path d="M429 190l48-77h13l48 77M451 166h62"/>
+    <path d="M565 189v-77l83 77v-77"/>
+    <path d="M767 112h-85v77h85m-85-39h69"/>
+  </g>
+  <path d="M456 165h47l35-54h19l-45 68h-65z" fill="url(#accent)"/>
+  <text x="460" y="252" text-anchor="middle" fill="#bebcca" font-family="system-ui,sans-serif" font-size="20" letter-spacing="2.6">RECOVER WHAT QUANTIZATION BROKE.</text>
+</svg>

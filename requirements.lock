@@ -1,0 +1,4 @@
+# UNCANE has no Python runtime dependencies.
+# Exact packaging tools for CI and the notebook.
+setuptools==80.9.0
+wheel==0.45.1
