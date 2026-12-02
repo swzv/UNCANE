@@ -22,6 +22,18 @@ CACHE_TYPES = {"f16", "q8_0", "q4_0"}
 DIRECT = build_opener(ProxyHandler({}))
 
 
+def cuda_device_name(binary, env):
+    """Resolve the selector after CUDA_VISIBLE_DEVICES has isolated the requested GPU."""
+    result = subprocess.run([str(binary), "--list-devices"], env=env, text=True,
+                            capture_output=True, timeout=30)
+    names = re.findall(r"^\s*([\w.-]+):\s+[^\n]*$", result.stdout.split("Available devices:")[-1], re.M)
+    devices = [name for name in names if name.upper().startswith("CUDA")]
+    if result.returncode or len(devices) != 1:
+        detail = (result.stdout + result.stderr).strip()[-900:]
+        raise UnsupportedOperation(f"Expected one llama.cpp CUDA device, discovered {devices}. {detail}")
+    return devices[0]
+
+
 class BackendError(RuntimeError):
     def __init__(self, message: str, exit_code: int | None = None):
         super().__init__(message)
@@ -234,7 +246,7 @@ class LlamaServer:
                 "--n-gpu-layers", str(layers), "--cache-type-k", cfg.cache_k, "--cache-type-v",
                 cfg.cache_v, "--flash-attn", "on" if cfg.cache_v != "f16" else "auto",
                 "--batch-size", "256", "--ubatch-size", "128", "--no-context-shift",
-                "--device", "CUDA0" if uuid else "none"]
+                "--device", cuda_device_name(cfg.binary.resolve(), env) if uuid else "none"]
         if self.mmproj:
             args += ["--mmproj", str(self.mmproj.path)]
             if not uuid:
@@ -270,7 +282,7 @@ class LlamaServer:
         log = self._logs()
         offload = re.findall(r"offloaded\s+(\d+)/(\d+)\s+layers to GPU", log, re.I)
         actual = int(offload[-1][0]) if offload else 0
-        if cfg.device == "cuda" and (not actual or "CUDA0" not in log):
+        if cfg.device == "cuda" and (not actual or args[args.index("--device")+1] not in log):
             raise UnsupportedOperation("CUDA execution requested, but actual CUDA layer offload was not verified")
         props = self._body("/props")
         template = props.get("chat_template")
