@@ -2,6 +2,12 @@
 
 UNCANE evaluates standard and externally produced GGUFs with llama.cpp. It records source identity, task outcomes, and measured latency, throughput and resource use in reproducible cohorts.
 
+## Install
+
+```sh
+python -m pip install git+https://github.com/swzv/UNCANE.git
+```
+
 ## Start in Kaggle or Colab
 
 Open the notebook in Colab or import it into Kaggle with Internet enabled. The setup cell installs UNCANE from its pinned public GitHub revision. The allocation cell tests the packaged solver and accepts measured tensor choices for recipe export. Install the optional calibration extra to use activation_loss on original and reconstructed weights. Enable RUN_MODELS only when ready to benchmark.
