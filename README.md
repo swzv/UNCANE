@@ -63,3 +63,16 @@ model.export("merged-model")
 Supply an original Transformers causal language model in safetensors format and a matching PEFT LoRA trained with the same tokenizer and vocabulary. Local directories and Hugging Face repository IDs are supported. Use revision= on each for a reproducible Hub run. Calling base.export(...) exports the base alone. Export needs enough RAM or VRAM for the full model and enough disk for a second copy. The exported directory can be reopened with load_model.
 
 Each JSONL line contains a task label, prompt and target answer, for example `{"task":"translation","prompt":"French for red:","answer":" rouge"}`. Supply the prompt formatting used for training, including chat markers when needed. UNCANE tokenizes prompt and continuation separately, scores only target tokens, and compares both models on the same token IDs. Negative adapted-minus-base loss means the adapter assigned higher probability to the expected answers on that subset. Use unseen examples from the adapter's intended task and a control task to check for regressions. Calling evaluate() without data runs six built-in smoke examples. Those examples cannot identify an adapter's training purpose.
+
+### Download directly from Hugging Face
+
+Install the lora extra for the full workflow or the hub extra for download only. Pass a repository ID or its model-page URL. The helper returns a cached local directory containing the standard safetensors weights and configuration. For repeatable runs, pass revision= with a commit SHA. For gated repositories, sign in with Hugging Face after obtaining access. Use offline=True to reuse a cached snapshot.
+
+```python
+from uncane import download_hf, load_model
+
+folder = download_hf("Qwen/Qwen2.5-0.5B-Instruct")
+model = load_model(folder, local_only=True)
+# Optional: point to a matching PEFT adapter repository.
+# model = model.with_lora(download_hf("owner/adapter", adapter=True))
+```
