@@ -17,7 +17,7 @@ from urllib.request import ProxyHandler, Request, build_opener
 from .artifacts import Artifact, digest, inspect_gguf
 from .runtime import BudgetExceeded, Profile, UnsupportedOperation, cuda_sms, gpus, plan_profile, stage_sample
 
-LLAMA_COMMIT = "2efe7f1d41f5c7403387e4e8fe1fa02a81e126ba"
+LLAMA_COMMIT = "04586184cedb8802623b81e025355f4fa1b0050f"
 CACHE_TYPES = {"f16", "q8_0", "q4_0"}
 DIRECT = build_opener(ProxyHandler({}))
 
@@ -371,3 +371,4 @@ def image_part(data: bytes, mime: str = "image/png") -> dict:
     if mime not in {"image/png", "image/jpeg"} or len(data) > 8 * 2**20:
         raise ValueError("Only PNG/JPEG images up to 8 MiB are supported")
     return {"type": "image_url", "image_url": {"url": f"data:{mime};base64,{b64encode(data).decode()}"}}
+
