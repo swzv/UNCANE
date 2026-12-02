@@ -10,6 +10,7 @@ requires-python = ">=3.10"
 dependencies = []
 
 [project.optional-dependencies]
+lora = ["torch>=2.6,<3", "transformers==4.57.1", "peft==0.17.1", "safetensors>=0.5"]
 calibration = ["numpy>=1.24,<3"]
 
 [project.scripts]
@@ -20,3 +21,4 @@ uncane = ["py.typed"]
 
 [tool.setuptools.packages.find]
 include = ["uncane*"]
+

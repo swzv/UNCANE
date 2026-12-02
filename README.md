@@ -41,3 +41,25 @@ python -m unittest discover -s tests -v
 ```
 
 The tests use synthetic metadata and explicitly mocked transport. Real model and GPU runs are performed by the user in the notebook.
+
+## Import, test and export a LoRA model
+
+Install the optional dependencies with pip:
+
+```sh
+pip install "uncane[lora] @ git+https://github.com/swzv/UNCANE.git"
+```
+
+```python
+from uncane import load_model, test_data
+
+base = load_model("path/to/base-model", device="cuda")
+model = base.with_lora("path/to/matching-peft-adapter")
+report = model.evaluate(test_data("held-out.jsonl"))
+print(report["task_loss_change"])
+model.export("merged-model")
+```
+
+Supply an original Transformers causal language model in safetensors format and a matching PEFT LoRA trained with the same tokenizer and vocabulary. Local directories and Hugging Face repository IDs are supported. Use revision= on each for a reproducible Hub run. Calling base.export(...) exports the base alone. Export needs enough RAM or VRAM for the full model and enough disk for a second copy. The exported directory can be reopened with load_model.
+
+Each JSONL line contains a task label, prompt and target answer, for example `{"task":"translation","prompt":"French for red:","answer":" rouge"}`. Supply the prompt formatting used for training, including chat markers when needed. UNCANE tokenizes prompt and continuation separately, scores only target tokens, and compares both models on the same token IDs. Negative adapted-minus-base loss means the adapter assigned higher probability to the expected answers on that subset. Use unseen examples from the adapter's intended task and a control task to check for regressions. Calling evaluate() without data runs six built-in smoke examples. Those examples cannot identify an adapter's training purpose.
