@@ -82,7 +82,7 @@ def tensor_recipe(assignment):
         if not re.fullmatch(r"[A-Za-z0-9_.]+", name):
             raise ValueError("Expected a literal GGUF tensor name")
         encoding = choice.encoding.lower()
-        if encoding not in {"q3_k", "q4_k", "q5_k", "q6_k", "q8_0", "f16"}:
+        if encoding not in {"q2_k", "q3_k", "q4_k", "q5_k", "q6_k", "q8_0", "f16", "f32", "bf16", "q4_0", "q4_1", "q5_0", "q5_1"}:
             raise ValueError("Unsupported tensor encoding")
         lines.append("^" + re.escape(name) + "$=" + encoding)
     if not lines:

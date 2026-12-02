@@ -1,6 +1,5 @@
 """Small, measured mixed-precision search over equal-shape transformer matrices."""
 from collections import defaultdict
-from itertools import product
 from pathlib import Path
 import json
 import re
@@ -12,6 +11,24 @@ from .artifacts import digest, inspect_gguf, tensor_bytes
 from .backend import QuantizationRequest, standard_quantize
 
 KINDS = {11: "q3_k", 12: "q4_k", 13: "q5_k"}
+
+
+BASELINE_ENCODINGS = {0: "f32", 1: "f16", 2: "q4_0", 3: "q4_1", 6: "q5_0",
+                      7: "q5_1", 8: "q8_0", 10: "q2_k", **KINDS, 14: "q6_k", 30: "bf16"}
+
+
+def complete_recipe(normal, overrides):
+    """Freeze baseline choices because manual overrides bypass the backend's layer counters."""
+    plan = {}
+    for tensor in normal["tensors"]:
+        name = tensor["name"]
+        if name in overrides:
+            plan[name] = overrides[name]
+        elif tensor["type"] in BASELINE_ENCODINGS:
+            plan[name] = Choice(BASELINE_ENCODINGS[tensor["type"]], 1, 0)
+        else:
+            raise ValueError(f"Cannot preserve baseline type {tensor['type']} for {name}")
+    return plan
 
 
 def select_matrices(info, limit=4):
@@ -63,7 +80,7 @@ def build_pair(binary, source, destination):
         recipe = folder / "tensor-types.txt"
 
         def write_candidate(path, assignment):
-            recipe.write_text(tensor_recipe(assignment), encoding="utf8")
+            recipe.write_text(tensor_recipe(complete_recipe(normal, assignment)), encoding="utf8")
             subprocess.run([str(binary), "--tensor-type-file", str(recipe), str(source.path),
                             str(path), "Q4_K_M"], check=True, timeout=3600)
             return inspect_gguf(path)
@@ -109,8 +126,12 @@ def build_pair(binary, source, destination):
         final = write_candidate(output, best)
         expected = {t["name"]: (next(k for k,v in KINDS.items() if v==best[t["name"]].encoding)
                                  if t["name"] in best else t["type"], tuple(t["shape"])) for t in normal["tensors"]}
-        if {t["name"]:(t["type"],tuple(t["shape"])) for t in final["tensors"]} != expected:
-            raise ValueError("Final tensor layout differs from the requested recipe")
+        actual = {t["name"]: (t["type"], tuple(t["shape"])) for t in final["tensors"]}
+        if actual != expected:
+            differences = [f"{name}: expected {expected.get(name)}, observed {actual.get(name)}"
+                           for name in sorted(expected.keys() | actual.keys())
+                           if expected.get(name) != actual.get(name)]
+            raise ValueError(f"{len(differences)} GGUF layout differences: " + "; ".join(differences[:8]))
         if output.stat().st_size > baseline.stat().st_size:
             raise ValueError("Final GGUF exceeds the measured baseline file size")
         manifest = dict(source_sha256=source.sha256, standard_sha256=digest(baseline), dynamic_sha256=digest(output),
