@@ -256,7 +256,9 @@ class LlamaServer:
             self._check_profile()
             code = self.process.poll()
             if code is not None:
-                raise BackendError("llama-server exited during model loading", code)
+                tail = self._logs().strip().splitlines()[-8:]
+                detail = " | ".join(tail)[-1100:] or "no server output captured"
+                raise BackendError(f"llama-server exited during model loading (exit {code}): {detail}", code)
             try:
                 with DIRECT.open(self.url + "/health", timeout=2) as response:
                     if json.load(response).get("status") == "ok":
